@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="демо PWA: манифест, кэш, push, фоновая синхронизация, офлайн" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <title>pwa features</title>
+
+  <!-- манифест: делает сайт устанавливаемым приложением -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- предзагрузка критичных ресурсов (пункт «оптимизация загрузки») -->
+  <link rel="preload" href="css/main.css" as="style" />
+  <link rel="preload" href="data/articles.json" as="fetch" crossorigin />
+
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <header class="header">
+    <img src="icons/icon-192.png" alt="лого" width="40" height="40" />
+    <h1>pwa features</h1>
+  </header>
+
+  <section class="status">
+    <span>сеть: <b id="network-status" class="badge">—</b></span>
+    <span>SW: <b id="sw-status" class="badge">—</b></span>
+  </section>
+
+  <main>
+    <!--  установка (манифест) -->
+    <section class="card">
+      <h2>установка PWA (манифест)</h2>
+      <button id="btn-install" class="btn" disabled>установить приложение</button>
+    </section>
+
+    <!--  предзагруженные данные -->
+    <section class="card">
+      <h2>предзагрузка данных</h2>
+      <p>список ниже подгружен из <code>data/articles.json</code>, закэширован и предзагружен</p>
+      <ul id="articles" class="articles"></ul>
+    </section>
+
+    <!--  пушы -->
+    <section class="card">
+      <h2>пуши апи</h2>
+      <div class="controls">
+        <button id="btn-enable-push" class="btn">разрешить уведомления</button>
+        <button id="btn-send-push" class="btn">показать уведомление</button>
+      </div>
+    </section>
+
+    <!--  фоновая синхра -->
+    <section class="card">
+      <h2>фоновая синхронизация</h2>
+      <div class="controls">
+        <input id="sync-input" type="text" placeholder="текст сообщения" />
+        <button id="btn-queue" class="btn">отправить</button>
+      </div>
+    </section>
+
+    <!-- лог -->
+    <section class="card">
+      <h2>журнал</h2>
+      <div class="controls">
+        <button id="btn-clear-cache" class="btn btn--ghost">очистить кэш</button>
+      </div>
+      <pre id="log" class="log"></pre>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "pwa-features-roadmap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Тестовый PWA-проект с CI/CD пайплайном (GitHub Actions → GitHub Pages).",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "eslint": "^9.13.0",
+    "globals": "^15.11.0"
+  }
+}

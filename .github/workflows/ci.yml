@@ -1,0 +1,83 @@
+name: CI/CD
+
+# Запуск: на каждый PR (проверки) и на push в main (проверки + деплой).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# по умолчанию — только чтение репозитория
+permissions:
+  contents: read
+
+# новый пуш в ту же ветку отменяет предыдущий ещё не завершённый запуск
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- LINT и TEST идут ПАРАЛЛЕЛЬНО (независимы друг от друга) ----------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm           # кэш зависимостей ускоряет install
+      - run: npm ci            # install
+      - run: npm run lint      # lint
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci            # install
+      - run: npm test          # test (node --test)
+
+  # ---------- BUILD строго ПОСЛЕ lint и test (нужен зелёный код) ----------
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build (dist/)
+        run: npm run build
+        env:
+          # на main — production, на PR — staging (разные окружения)
+          APP_ENV: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+          # версия кэша SW = SHA коммита → каждый деплой инвалидирует кэш
+          CACHE_VERSION: ${{ github.sha }}
+          # пример передачи несекретной конфигурации из Variables:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          # пример секрета (хранится в Settings → Secrets, не в коде):
+          # DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      - name: Загрузить артефакт для GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # ---------- DEPLOY только с main и только после успешного build ----------
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write          # право публиковать на Pages
+      id-token: write       # OIDC-токен для deploy-pages
+    environment:
+      name: production      # окружение GitHub (здесь задаются его secrets/vars/правила)
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Публикация на GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
